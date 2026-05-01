@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Clientes | SISpos Admin</title>
+    <link rel="stylesheet" href="css/estilos.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        .admin-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-top: 30px;
+        }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; color: #34495e; }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dcdde1;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+        }
+        textarea { height: 150px; resize: none; font-size: 0.9rem; }
+        .btn-guardar {
+            background: var(--primario);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+        }
+        .btn-guardar:hover { filter: brightness(1.2); }
+        .instrucciones {
+            background: #f8f9fa;
+            padding: 15px;
+            border-left: 4px solid var(--secundario);
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="contenedor">
+            <div class="logo-sitio">SISpos - Panel de Administración</div>
+        </div>
+    </header>
+
+    <main class="contenedor">
+        <div class="admin-card">
+            <h2>Configurar Nuevo Cliente (Fondo/Empresa)</h2>
+            <p style="color: #7f8c8d; margin-bottom: 25px;">Configura los parámetros comerciales y la base de datos de asociados.</p>
+
+            <form id="formRegistroEmpresa">
+                <div class="form-group">
+                    <label>Seleccionar Empresa</label>
+                    <select id="nombreEmpresa" required>
+                        <option value="">-- Seleccione una empresa --</option>
+                        <option value="Celsia">Celsia</option>
+                        <option value="Tecnoquímicas">Tecnoquímicas</option>
+                        <option value="Dollarcity">Dollarcity</option>
+                        <option value="Colgate-Palmolive">Colgate-Palmolive</option>
+                        <option value="Italcol">Italcol</option>
+                        <option value="Bucanero">Bucanero</option>
+                        <option value="Colombina">Colombina</option>
+                        <option value="Gases de Occidente">Gases de Occidente</option>
+                        <option value="Smurfit Kappa">Smurfit Kappa</option>
+                        <option value="Riopaila Castilla">Riopaila Castilla</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Margen de Ganancia (%)</label>
+                    <input type="number" id="margenEmpresa" placeholder="Ej: 15" required>
+                    <small style="color: #95a5a6;">Este porcentaje se sumará al precio base de SISpos en el catálogo.</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Base de Datos de Colaboradores (Formato JSON/Texto)</label>
+                    <div class="instrucciones">
+                        <b>Formato requerido:</b> Cédula, Nombre, Ciudad, Dirección (Uno por línea)<br>
+                        <i>Ejemplo: 12345,Christian Gonzalez,Cali,Calle 10 #2-30</i>
+                    </div>
+                    <textarea id="datosNomina" placeholder="Pega aquí la lista de empleados..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn-guardar">Registrar y Activar Portal</button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('formRegistroEmpresa').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const empresa = document.getElementById('nombreEmpresa').value;
+            const margen = document.getElementById('margenEmpresa').value;
+            const rawDatos = document.getElementById('datosNomina').value;
+
+            // 1. Procesar el texto de la nómina para convertirlo en un Array de objetos
+            const lineas = rawDatos.split('\n');
+            const listaColaboradores = lineas.map(linea => {
+                const [cedula, nombre, ciudad, direccion] = linea.split(',');
+                if(cedula && nombre) {
+                    return { 
+                        cedula: cedula.trim(), 
+                        nombre: nombre.trim(), 
+                        ciudad: ciudad.trim(), 
+                        direccion: direccion.trim() 
+                    };
+                }
+                return null;
+            }).filter(item => item !== null);
+
+            if(listaColaboradores.length === 0) {
+                alert("Por favor ingresa los datos de los colaboradores en el formato correcto.");
+                return;
+            }
+
+            // 2. Guardar Configuración de la Empresa (Margen)
+            const configEmpresa = {
+                nombre: empresa,
+                margen: margen
+            };
+            localStorage.setItem('datosEmpresa_' + empresa, JSON.stringify(configEmpresa));
+
+            // 3. Guardar Base de Datos de Colaboradores
+            localStorage.setItem('db_colaboradores_' + empresa, JSON.stringify(listaColaboradores));
+
+            alert(`✅ ¡Portal de ${empresa} configurado con éxito!\n${listaColaboradores.length} asociados registrados.`);
+            
+            // Opcional: Redirigir al index para probar el login
+            window.location.href = "index.html";
+        });
+    </script>
+</body>
+</html>

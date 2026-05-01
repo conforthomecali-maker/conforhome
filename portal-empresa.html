@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Administrativo | SISpos</title>
+    <link rel="stylesheet" href="css/estilos.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f0f2f5; margin: 0; }
+        .sidebar { width: 250px; background: #2c3e50; height: 100vh; position: fixed; color: white; padding: 20px; }
+        .main-content { margin-left: 290px; padding: 40px 20px; }
+        
+        .tab-container { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #ddd; padding-bottom: 10px; }
+        .tab-btn { padding: 10px 20px; border: none; background: none; cursor: pointer; font-weight: 600; color: #7f8c8d; }
+        .tab-btn.active { color: #3498db; border-bottom: 3px solid #3498db; }
+
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 0.85rem; margin-bottom: 5px; font-weight: 600; }
+        .input-group input, .input-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+
+        .btn-primario { background: #3498db; color: white; border: none; padding: 12px 25px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .btn-primario:hover { background: #2980b9; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.9rem; }
+        th { text-align: left; background: #f8f9fa; padding: 12px; border-bottom: 2px solid #eee; }
+        td { padding: 12px; border-bottom: 1px solid #eee; }
+
+        .item-precio { display: flex; justify-content: space-between; align-items: center; padding: 15px; border: 1px solid #eee; margin-bottom: 10px; border-radius: 8px; }
+        .badge-costo { background: #e8f4fd; color: #2980b9; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; }
+        
+        .btn-logout { margin-top: 20px; color: #e74c3c; border: 1px solid #e74c3c; background: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; width: 100%; transition: 0.3s; }
+        .btn-logout:hover { background: #e74c3c; color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2 style="font-size: 1.5rem; margin-bottom: 30px;">SISpos Admin</h2>
+        <p style="font-size: 0.8rem; opacity: 0.7;">Empresa Logueada: <br><strong id="nombre-empresa-txt">Cargando...</strong></p>
+        <hr style="opacity: 0.2; margin: 20px 0;">
+        <nav>
+            <p style="font-size: 0.9rem; cursor: pointer; color: #ecf0f1;" onclick="location.href='index.html'">Ir al Inicio Público</p>
+            <button class="btn-logout" onclick="cerrarSesionAdmin()">Cerrar Sesión Empresa</button>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="tab-container">
+            <button class="tab-btn active" onclick="switchTab('colaboradores')">👥 Gestión de Colaboradores</button>
+            <button class="tab-btn" onclick="switchTab('precios')">💰 Catálogo y Márgenes</button>
+        </div>
+
+        <div id="sec-colaboradores" class="tab-content">
+            <div class="card">
+                <h3>Registrar Nuevo Colaborador</h3>
+                <form id="formColaborador" class="form-grid">
+                    <div class="input-group">
+                        <label>Cédula de Ciudadanía</label>
+                        <input type="text" id="c_cedula" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Nombre Completo</label>
+                        <input type="text" id="c_nombre" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Teléfono 1</label>
+                        <input type="text" id="c_tel1" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Teléfono 2 (Opcional)</label>
+                        <input type="text" id="c_tel2">
+                    </div>
+                    <div class="input-group">
+                        <label>Departamento</label>
+                        <input type="text" id="c_depto" value="Valle del Cauca">
+                    </div>
+                    <div class="input-group">
+                        <label>Ciudad</label>
+                        <input type="text" id="c_ciudad" required>
+                    </div>
+                    <div class="input-group" style="grid-column: span 2;">
+                        <label>Dirección Completa (Barrio incluido)</label>
+                        <input type="text" id="c_dir" placeholder="Ej: Calle 5 #2-3 Barrio Las Palmas" required>
+                    </div>
+                    <button type="submit" class="btn-primario" style="grid-column: span 2;">Guardar Colaborador</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Lista de Nómina Actual</h3>
+                <table id="tablaColaboradores">
+                    <thead>
+                        <tr>
+                            <th>Cédula</th>
+                            <th>Nombre</th>
+                            <th>Ciudad</th>
+                            <th>Teléfono</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="sec-precios" class="tab-content" style="display: none;">
+            <div class="card">
+                <h3>Configuración de Margen para el Fondo</h3>
+                <div style="display: flex; align-items: center; gap: 15px; margin: 20px 0;">
+                    <label><strong>Margen General (%):</strong></label>
+                    <input type="number" id="margenGeneral" value="0" style="width: 80px; padding: 10px; border-radius: 6px; border: 1px solid #ddd;">
+                    <button class="btn-primario" onclick="guardarMargen()">Actualizar Precios</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Vista Previa de Precios al Público</h3>
+                <div id="listaPreviaPrecios"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // VALIDACIÓN DE SEGURIDAD
+        const empresaActual = localStorage.getItem('adminEmpresaLogueada');
+        if (!empresaActual) {
+            window.location.href = 'login-empresa.html';
+        }
+
+        document.getElementById('nombre-empresa-txt').innerText = empresaActual;
+
+        function cerrarSesionAdmin() {
+            localStorage.removeItem('adminEmpresaLogueada');
+            window.location.href = 'index.html';
+        }
+
+        const catalogoBaseSISpos = [
+            { id: 1, nombre: "Colchón Ortopédico Doble", precioBase: 850000 },
+            { id: 2, nombre: "Almohada Anatómica", precioBase: 45000 },
+            { id: 3, nombre: "Base Cama Queen", precioBase: 420000 }
+        ];
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('sec-' + tab).style.display = 'block';
+            event.currentTarget.classList.add('active');
+            if(tab === 'precios') renderPrecios();
+        }
+
+        const formCol = document.getElementById('formColaborador');
+        formCol.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nuevo = {
+                cedula: document.getElementById('c_cedula').value,
+                nombre: document.getElementById('c_nombre').value,
+                tel1: document.getElementById('c_tel1').value,
+                tel2: document.getElementById('c_tel2').value,
+                depto: document.getElementById('c_depto').value,
+                ciudad: document.getElementById('c_ciudad').value,
+                dir: document.getElementById('c_dir').value
+            };
+            let colaboradores = JSON.parse(localStorage.getItem('db_colaboradores_' + empresaActual)) || [];
+            colaboradores.push(nuevo);
+            localStorage.setItem('db_colaboradores_' + empresaActual, JSON.stringify(colaboradores));
+            formCol.reset();
+            renderColaboradores();
+        });
+
+        function renderColaboradores() {
+            const lista = JSON.parse(localStorage.getItem('db_colaboradores_' + empresaActual)) || [];
+            const tbody = document.querySelector('#tablaColaboradores tbody');
+            tbody.innerHTML = lista.map((c, index) => `
+                <tr>
+                    <td>${c.cedula}</td>
+                    <td>${c.nombre}</td>
+                    <td>${c.ciudad}</td>
+                    <td>${c.tel1}</td>
+                    <td><button onclick="eliminarCol(${index})" style="color:red; border:none; background:none; cursor:pointer;">Eliminar</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function eliminarCol(i) {
+            let lista = JSON.parse(localStorage.getItem('db_colaboradores_' + empresaActual));
+            lista.splice(i, 1);
+            localStorage.setItem('db_colaboradores_' + empresaActual, JSON.stringify(lista));
+            renderColaboradores();
+        }
+
+        function guardarMargen() {
+            const m = document.getElementById('margenGeneral').value;
+            localStorage.setItem('margen_' + empresaActual, m);
+            alert("Margen actualizado para " + empresaActual);
+            renderPrecios();
+        }
+
+        function renderPrecios() {
+            const margen = parseFloat(localStorage.getItem('margen_' + empresaActual)) || 0;
+            const container = document.getElementById('listaPreviaPrecios');
+            const formateador = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+            container.innerHTML = catalogoBaseSISpos.map(p => {
+                const precioFinal = p.precioBase * (1 + (margen / 100));
+                return `
+                    <div class="item-precio">
+                        <div><strong>${p.nombre}</strong><br><span class="badge-costo">Costo: ${formateador.format(p.precioBase)}</span></div>
+                        <div style="text-align: right;"><span style="font-size: 0.8rem; color: #7f8c8d;">Precio Colaborador:</span><br><strong style="color: #2c3e50; font-size: 1.1rem;">${formateador.format(precioFinal)}</strong></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.onload = () => {
+            renderColaboradores();
+            document.getElementById('margenGeneral').value = localStorage.getItem('margen_' + empresaActual) || 0;
+        };
+    </script>
+</body>
+</html>

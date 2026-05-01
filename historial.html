@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial de Pedidos | SISpos</title>
+    <link rel="stylesheet" href="css/estilos.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f4f7f6; margin: 0; padding: 0; }
+        .contenedor { width: 95%; max-width: 1000px; margin: 40px auto; }
+        .tarjeta-historial { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { color: #2c3e50; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background-color: #2c3e50; color: white; padding: 12px; text-align: left; font-size: 0.9rem; }
+        td { padding: 12px; border-bottom: 1px solid #eee; font-size: 0.85rem; color: #333; }
+        tr:hover { background-color: #f9f9f9; }
+
+        .btn-volver { 
+            text-decoration: none; 
+            background: #ffffff; 
+            color: #2c3e50; 
+            padding: 10px 20px; 
+            border-radius: 6px; 
+            border: 1px solid #dcdde1;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+        .btn-volver:hover { background: #2c3e50; color: white; }
+        
+        .vacio { text-align: center; padding: 40px; color: #7f8c8d; }
+        .badge-id { background: #e1f5fe; color: #0288d1; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-family: monospace; }
+        .info-usuario { margin-bottom: 15px; font-size: 0.9rem; color: #555; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor">
+        <a href="productos.html" class="btn-volver">← Ir al Catálogo</a>
+
+        <div class="tarjeta-historial">
+            <h2>📋 Registro de Ventas Generadas</h2>
+            <div id="info-cedula" class="info-usuario"></div>
+            <div id="tabla-contenedor">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        const formateador = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+
+        function cargarHistorial() {
+            const historialCompleto = JSON.parse(localStorage.getItem('historialSISpos')) || [];
+            const cedulaLogueada = localStorage.getItem('usuarioCedula'); 
+            const contenedor = document.getElementById('tabla-contenedor');
+            const infoCedula = document.getElementById('info-cedula');
+
+            if (cedulaLogueada) {
+                infoCedula.innerText = "Mostrando pedidos para la cédula: " + cedulaLogueada;
+            }
+
+            // FILTRO POR CÉDULA
+            const historialFiltrado = historialCompleto.filter(p => p.cedula === cedulaLogueada);
+
+            if (historialFiltrado.length === 0) {
+                contenedor.innerHTML = `<div class="vacio">
+                    <p style="font-size: 1.2rem;">No hay pedidos registrados para tu cuenta.</p>
+                </div>`;
+                return;
+            }
+
+            const historialInvertido = [...historialFiltrado].reverse();
+
+            let html = `<table>
+                <thead>
+                    <tr>
+                        <th>ID Pedido</th>
+                        <th>Fecha y Hora</th>
+                        <th>Cliente</th>
+                        <th>Entidad</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+            historialInvertido.forEach(pedido => {
+                html += `
+                    <tr>
+                        <td><span class="badge-id">${pedido.id}</span></td>
+                        <td>${pedido.fecha}</td>
+                        <td style="font-weight: 600;">${pedido.cliente}</td>
+                        <td>${pedido.entidad}</td>
+                        <td style="font-weight: bold; color: #2c3e50;">${formateador.format(pedido.total)}</td>
+                    </tr>
+                `;
+            });
+
+            html += `</tbody></table>`;
+            contenedor.innerHTML = html;
+        }
+
+        window.onload = cargarHistorial;
+    </script>
+</body>
+</html>
